@@ -1,6 +1,5 @@
-"""ShopMate AI chat: keeps the ChatterMate key on the server."""
+"""Sends website chat messages to a published ChatterMate agent."""
 import os
-from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -9,39 +8,38 @@ from pydantic import BaseModel, Field
 app = FastAPI()
 
 
-class Message(BaseModel):
-    role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=2000)
-
-
 class ChatIn(BaseModel):
-    messages: list[Message] = Field(min_length=1, max_length=12)
-
-
-SYSTEM = ("You are ShopMate's shopping assistant for a demo store. "
-          "Never invent order details, prices, stock or policies.")
+    message: str = Field(min_length=1, max_length=2000)
+    previous_response_id: str | None = Field(default=None, max_length=200)
 
 
 @app.post("/api/chat")
 async def chat(body: ChatIn):
     key = os.getenv("CHATTERMATE_API_KEY")
-    if not key:
-        raise HTTPException(503, "CHATTERMATE_API_KEY is not set")
-    url = (os.getenv("CHATTERMATE_BASE_URL", "https://api.chattermate.ai").rstrip("/")
-           + os.getenv("CHATTERMATE_CHAT_PATH", "/v1/chat/completions"))
-    header = os.getenv("CHATTERMATE_AUTH_HEADER", "Authorization")
-    prefix = os.getenv("CHATTERMATE_AUTH_PREFIX", "Bearer ")
-    payload = {
-        "model": os.getenv("CHATTERMATE_MODEL", "auto"),
-        "messages": [{"role": "system", "content": SYSTEM}]
-        + [m.model_dump() for m in body.messages],
-        "stream": False,
-    }
+    agent = os.getenv("CHATTERMATE_AGENT_ID")
+    if not key or not agent:
+        raise HTTPException(503, "Chat is not configured yet")
+    payload = {"input": body.message}
+    if body.previous_response_id:
+        payload["previous_response_id"] = body.previous_response_id
+    url = f"https://api.chattermate.ai/api/v1/agents/{agent}/responses"
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            r = await client.post(url, json=payload, headers={header: prefix + key})
+        async with httpx.AsyncClient(timeout=60) as client:
+            r = await client.post(url, json=payload, headers={"Authorization": f"Bearer {key}"})
             r.raise_for_status()
-            return {"reply": r.json()["choices"][0]["message"]["content"]}
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+            data = r.json()
+            reply = "".join(
+                part.get("text", "")
+                for item in data.get("output", [])
+                for part in item.get("content", [])
+                if part.get("type") == "output_text"
+            )
+            if not reply:
+                raise ValueError("no text in reply")
+            return {"reply": reply, "id": data.get("id")}
+    except httpx.HTTPStatusError as exc:
+        print(f"ChatterMate {exc.response.status_code}: {exc.response.text[:500]}")
+        raise HTTPException(502, f"Assistant error {exc.response.status_code}")
+    except (httpx.HTTPError, ValueError, AttributeError, TypeError) as exc:
         print(f"ChatterMate error: {exc!r}")
         raise HTTPException(502, "The assistant is unavailable right now")
