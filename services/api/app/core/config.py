@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     # General App Settings
     APP_NAME: str = "ShopMate API"
     ENVIRONMENT: str = "development"
+    DATABASE_URL: str = "postgresql+asyncpg://localhost/shopmate"
 
     # ChatterMate.ai Configuration
     CHATTERMATE_BASE_URL: str = Field(

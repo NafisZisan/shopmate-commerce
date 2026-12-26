@@ -1,7 +1,7 @@
 """FastAPI common dependencies for ShopMate Commerce."""
 
-from typing import Any
-from fastapi import HTTPException, status
+from typing import Annotated, Any
+from fastapi import Depends, HTTPException, status
 import redis.asyncio as aioredis
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,9 @@ from app.core.config import settings
 async def get_db() -> AsyncSession:  # pragma: no cover
     """Yields an async database session."""
     raise NotImplementedError("Replaced by dependency override in tests/app setup")
+
+
+DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
 async def get_redis() -> aioredis.Redis:  # pragma: no cover
