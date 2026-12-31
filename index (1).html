@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopMate Commerce · Catalog Showcase</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --fg: #0f172a;
+      --card: #ffffff;
+      --line: #e2e8f0;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 28px rgba(0,0,0,0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a, button { cursor: pointer; font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--fg);
+      padding: 7px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: #f1f5f9; border-color: #cbd5e1; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.secondary { background: #f1f5f9; border-color: #e2e8f0; color: #334155; }
+    button.secondary:hover:not(:disabled) { background: #e2e8f0; }
+    button.danger { color: var(--danger); border-color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: #fef2f2; }
+    button.link { background: none; border: none; color: var(--primary); padding: 0; text-decoration: underline; }
+    
+    input, select {
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      outline: none;
+      width: 100%;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,70,229,0.15); }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .badge.delivered, .badge.paid, .badge.confirmed, .badge.bestseller { background: #ecfdf5; color: #059669; }
+    .badge.processing, .badge.pending, .badge.in_transit, .badge.staff_pick { background: #fffbeb; color: #d97706; }
+    .badge.cancelled, .badge.failed, .badge.out { background: #fef2f2; color: #dc2626; }
+    .badge.new { background: #eff6ff; color: #2563eb; }
+
+    /* Navigation */
+    header.nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
+    .brand-icon { width: 34px; height: 34px; background: var(--primary); color: white; border-radius: 9px; display: grid; place-items: center; font-weight: 900; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab { padding: 7px 14px; border-radius: 8px; border: none; background: transparent; color: var(--muted); }
+    .nav-tab.active { background: #e0e7ff; color: var(--primary); font-weight: 600; }
+    .role-tag {
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Container */
+    main.view-root {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px;
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+    .hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+    .hero p { color: #cbd5e1; max-width: 580px; font-size: 13.5px; line-height: 1.5; }
+
+    /* Catalog Layout */
+    .catalog-layout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; }
+    .filter-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; height: fit-content; }
+    .cat-btn {
+      text-align: left;
+      background: none;
+      border: 1px solid transparent;
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cat-btn:hover { background: #f8fafc; }
+    .cat-btn.active { background: #e0e7ff; color: var(--primary); font-weight: 600; border-color: #c7d2fe; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #cbd5e1; }
+    .product-img-box {
+      height: 180px;
+      width: 100%;
+      background: #f1f5f9;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .product-img-box svg { max-height: 100%; max-width: 100%; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.12)); }
+    .product-tag-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+    }
+    .product-info { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
+    .product-meta { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; display: flex; justify-content: space-between; }
+    .product-title { font-weight: 700; font-size: 14.5px; color: #0f172a; line-height: 1.35; }
+    .product-desc { color: var(--muted); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .product-price-bar {
+      margin-top: auto;
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+    }
+    .price-text { font-size: 17px; font-weight: 800; color: #0f172a; font-family: ui-monospace, SFMono-Regular, monospace; }
+
+    /* Panels & Tables */
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow-sm); }
+    .panel h2 { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+    .data-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+    .data-row:last-child { border-bottom: none; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); }
+    .kpi-card span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-card b { display: block; font-size: 24px; margin-top: 6px; color: #0f172a; }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-box {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* AI Assistant Drawer */
+    .ai-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 99px;
+      padding: 12px 22px;
+      font-weight: 600;
+      box-shadow: 0 4px 18px rgba(79,70,229,0.4);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-fab:hover { background: var(--primary-hover); transform: scale(1.03); }
+    .ai-window {
+      position: fixed;
+      bottom: 84px;
+      right: 24px;
+      width: 400px;
+      max-width: calc(100vw - 32px);
+      height: 540px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ai-header { padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .ai-stream { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .bubble { padding: 10px 14px; border-radius: 12px; font-size: 13px; max-width: 86%; line-height: 1.45; }
+    .bubble.user { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+    .bubble.assistant { background: #f1f5f9; color: var(--fg); align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid var(--line); }
+    .chip-scroll { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; background: #fafafa; border-top: 1px solid var(--line); }
+    .chip { font-size: 11px; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: white;
+      padding: 10px 22px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      z-index: 120;
+    }
+
+    @media (max-width: 860px) {
+      .catalog-layout { grid-template-columns: 1fr; }
+      .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px; }
+      .ai-window { right: 12px; left: 12px; width: auto; max-width: none; }
+    }
+  </style>
+<style id="cm-auto-fix">
+body > header.nav > div.nav-inner > div > div.role-tag > span{color:#0f172a !important}
+#product-container > div.product-card > div.product-img-box > span.badge.bestseller{color:#0f172a !important}
+#product-container > div.product-card > div.product-img-box > span.badge.staff_pick{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(5) > div.product-img-box:nth-of-type(1) > span.badge.bestseller{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(6) > div.product-img-box:nth-of-type(1) > span.badge.staff_pick{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(8) > div.product-img-box:nth-of-type(1) > span.badge.bestseller{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(10) > div.product-img-box:nth-of-type(1) > span.badge.staff_pick{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(12) > div.product-img-box:nth-of-type(1) > span.badge.staff_pick{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(13) > div.product-img-box:nth-of-type(1) > span.badge.bestseller{color:#0f172a !important}
+#product-container > div.product-card:nth-of-type(15) > div.product-img-box:nth-of-type(1) > span.badge.bestseller{color:#0f172a !important}
+@media (pointer:coarse){body > header.nav > div.nav-inner > div > button,#persona-select,#instock-checkbox{min-height:44px}}
+</style></head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="brand" onclick="switchTab('store')">
+        <div class="brand-icon">S</div>
+        <span>ShopMate Commerce</span>
+      </a>
+
+      <div class="nav-tabs">
+        <button id="tab-store" class="nav-tab active" onclick="switchTab('store')">Catalog</button>
+        <button id="tab-cart" class="nav-tab" onclick="switchTab('cart')">
+          Cart <span id="cart-count" class="badge confirmed" style="margin-left:4px">1</span>
+        </button>
+        <button id="tab-account" class="nav-tab" onclick="switchTab('account')">My Account</button>
+        <button id="tab-admin" class="nav-tab" onclick="switchTab('admin')">Staff Operations</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px">
+        <button onclick="openTrackModal()" style="font-size:12px; padding:5px 10px">Track Order</button>
+        <div class="role-tag">
+          <span style="color:var(--muted)">Role:</span>
+          <select id="persona-select" onchange="changePersona(this.value)" style="border:none; background:transparent; font-size:12px; padding:0; cursor:pointer">
+            <option value="customer" selected>Jane (Customer)</option>
+            <option value="admin">Alex (Staff Admin)</option>
+            <option value="guest">Guest Shopper</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View -->
+  <main class="view-root">
+    <!-- 1. STOREFRONT VIEW -->
+    <div id="view-store">
+      <div class="hero">
+        <div>
+          <h1>Technical Mountain Gear & Apparel</h1>
+          <p>Explore 18 trail-tested products engineered for variable alpine weather, expedition durability, and ultralight efficiency.</p>
+        </div>
+        <button class="primary" onclick="filterCategory('outerwear')">Browse Hardshells & Down</button>
+      </div>
+
+      <div class="catalog-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filter-panel">
+          <b style="font-size:11.5px; text-transform:uppercase; color:var(--muted); letter-spacing:0.5px">Categories</b>
+          <div id="category-button-list" style="display:flex; flex-direction:column; gap:4px"></div>
+
+          <hr style="border:none; border-top:1px solid var(--line); margin:4px 0;">
+
+          <b style="font-size:11.5px; text-transform:uppercase; color:var(--muted); letter-spacing:0.5px">Availability</b>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer">
+            <input type="checkbox" id="instock-checkbox" onchange="toggleInStock(this.checked)" style="width:auto">
+            In Stock Only
+          </label>
+        </aside>
+
+        <!-- Product Grid Area -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap">
+            <input id="search-input" placeholder="Search jackets, boots, tents, stoves..." oninput="filterSearch(this.value)" style="max-width:320px">
+            <div style="display:flex; align-items:center; gap:12px">
+              <span id="product-count" class="muted" style="font-size:12.5px; font-weight:500">Loading catalog...</span>
+              <select id="sort-select" onchange="sortProducts(this.value)" style="width:auto">
+                <option value="relevance">Featured Sort</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="rating">Customer Rating</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="product-container" class="product-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. CART VIEW -->
+    <div id="view-cart" style="display:none"></div>
+
+    <!-- 3. CUSTOMER ACCOUNT VIEW -->
+    <div id="view-account" style="display:none"></div>
+
+    <!-- 4. ADMIN OPERATIONS VIEW -->
+    <div id="view-admin" style="display:none"></div>
+  </main>
+
+  <!-- Product Detail & Variant Modal -->
+  <div id="detail-modal" class="modal-backdrop" style="display:none" onclick="closeDetailModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px">
+        <div>
+          <span id="modal-cat" class="badge staff_pick" style="font-size:10px; margin-bottom:4px">Category</span>
+          <h2 id="modal-title" style="font-size:20px; font-weight:800; margin-top:2px">Product Title</h2>
+        </div>
+        <button class="link" onclick="closeDetailModal()" style="font-size:20px">✕</button>
+      </div>
+
+      <div id="modal-img-box" style="height:200px; background:#f8fafc; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:16px"></div>
+      
+      <p id="modal-desc" class="muted" style="font-size:13px; line-height:1.5; margin-bottom:16px"></p>
+
+      <div style="background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:18px">
+        <b style="font-size:11.5px; text-transform:uppercase; color:var(--muted)">Select Variant & Color</b>
+        <div id="modal-variant-options" style="display:flex; flex-direction:column; gap:6px; margin-top:8px"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:16px">
+        <div>
+          <span class="muted" style="font-size:11px">Retail Price</span>
+          <div id="modal-price" class="price-text" style="font-size:20px">$0.00</div>
+        </div>
+        <button id="modal-add-btn" class="primary" style="padding:10px 24px">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guest Track Order Modal -->
+  <div id="track-modal" class="modal-backdrop" style="display:none" onclick="closeTrackModal(event)">
+    <div class="modal-box" style="max-width:440px" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+        <h3 style="font-size:16px; font-weight:700">Track Customer Order</h3>
+        <button class="link" onclick="closeTrackModal()">✕</button>
+      </div>
+      <p class="muted" style="font-size:12px; margin-bottom:14px">Look up live package transit status and carrier telemetry by order number.</p>
+      <form onsubmit="executeTracking(event)">
+        <input id="track-order-num" placeholder="Order Number (e.g. ORD-1001)" required style="margin-bottom:8px">
+        <input id="track-order-email" type="email" placeholder="Customer Email" value="customer@example.com" required style="margin-bottom:12px">
+        <button class="primary" style="width:100%">Verify & Track Status</button>
+      </form>
+      <div id="track-output" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Assistant -->
+  <button class="ai-fab" onclick="toggleAI()">
+    <span>✨</span> <span>AI Assistant</span>
+  </button>
+  <div id="ai-drawer" class="ai-window" style="display:none">
+    <div class="ai-header">
+      <div>
+        <b style="font-size:13px">ShopMate Grounded Assistant</b>
+        <span id="ai-mode-tag" class="badge confirmed" style="margin-left:6px; font-size:10px">storefront</span>
+      </div>
+      <button class="link" onclick="toggleAI()">✕</button>
+    </div>
+    <div id="ai-stream" class="ai-stream"></div>
+    <div id="ai-chip-bar" class="chip-scroll"></div>
+    <form onsubmit="handleAISend(event)" style="display:flex; gap:8px; padding:12px; border-top:1px solid var(--line);">
+      <input id="ai-query" placeholder="Ask about waterproof gear, specs, orders..." style="flex:1">
+      <button class="primary">Send</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // Vector Product Art SVG Generator
+    // -------------------------------------------------------------------------
+    function getProductSvg(type) {
+      switch(type) {
+        case "jacket":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <path d="M45 42 L65 30 L80 44 L95 30 L115 42 L136 78 L116 88 L104 68 L104 135 L56 135 L56 68 L44 88 L24 78 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="3"/>
+            <path d="M80 44 L80 135" stroke="#1e3a8a" stroke-width="2" stroke-dasharray="4,2"/>
+            <circle cx="80" cy="30" r="14" fill="#93c5fd" opacity="0.3"/>
+            <rect x="62" y="80" width="10" height="16" rx="2" fill="#1d4ed8"/>
+            <rect x="88" y="80" width="10" height="16" rx="2" fill="#1d4ed8"/>
+          </svg>`;
+        case "down_jacket":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <path d="M42 42 L62 30 L80 44 L98 30 L118 42 L138 78 L118 88 L106 68 L106 135 L54 135 L54 68 L42 88 L22 78 Z" fill="#f97316" stroke="#9a3412" stroke-width="3"/>
+            <line x1="54" y1="72" x2="106" y2="72" stroke="#9a3412" stroke-width="2"/>
+            <line x1="54" y1="92" x2="106" y2="92" stroke="#9a3412" stroke-width="2"/>
+            <line x1="54" y1="112" x2="106" y2="112" stroke="#9a3412" stroke-width="2"/>
+            <line x1="80" y1="44" x2="80" y2="135" stroke="#9a3412" stroke-width="2"/>
+          </svg>`;
+        case "shoe":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <path d="M26 95 C26 78, 48 70, 72 74 L100 52 C116 50, 126 62, 128 78 L142 94 C146 102, 142 114, 126 116 L32 116 C25 116, 24 105, 26 95 Z" fill="#10b981" stroke="#064e3b" stroke-width="3"/>
+            <path d="M22 116 L144 116 L140 126 L26 126 Z" fill="#047857"/>
+            <circle cx="86" cy="68" r="3" fill="#064e3b"/>
+            <circle cx="94" cy="74" r="3" fill="#064e3b"/>
+            <circle cx="102" cy="80" r="3" fill="#064e3b"/>
+            <path d="M72 74 Q84 92 108 86" stroke="#064e3b" stroke-width="2" fill="none"/>
+          </svg>`;
+        case "boot":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <path d="M50 36 L86 36 L86 64 L114 74 L138 92 C146 100, 144 114, 128 116 L42 116 C34 116, 32 105, 34 88 L46 44 Z" fill="#78350f" stroke="#451a03" stroke-width="3"/>
+            <rect x="28" y="116" width="120" height="12" rx="2" fill="#1c1917"/>
+            <line x1="56" y1="48" x2="78" y2="48" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="58" y1="60" x2="82" y2="60" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="62" y1="72" x2="94" y2="72" stroke="#f59e0b" stroke-width="2"/>
+          </svg>`;
+        case "pack":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="48" y="32" width="64" height="96" rx="14" fill="#6366f1" stroke="#312e81" stroke-width="3"/>
+            <path d="M48 56 L112 56" stroke="#312e81" stroke-width="2"/>
+            <rect x="58" y="72" width="44" height="38" rx="6" fill="#4338ca"/>
+            <path d="M66 22 Q80 14 94 22 L94 32 L66 32 Z" fill="#4f46e5" stroke="#312e81" stroke-width="2"/>
+            <line x1="58" y1="116" x2="102" y2="116" stroke="#312e81" stroke-width="3"/>
+          </svg>`;
+        case "tent":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <polygon points="80,30 20,125 140,125" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+            <polygon points="80,30 80,125 140,125" fill="#ca8a04"/>
+            <polygon points="80,55 55,125 105,125" fill="#713f12" opacity="0.4"/>
+            <line x1="80" y1="30" x2="80" y2="125" stroke="#854d0e" stroke-width="2"/>
+          </svg>`;
+        case "sleep_bag":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <ellipse cx="80" cy="40" rx="30" ry="16" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+            <path d="M50 40 C50 80, 56 120, 64 135 C70 142, 90 142, 96 135 C104 120, 110 80, 110 40 Z" fill="#db2777" stroke="#9d174d" stroke-width="3"/>
+            <circle cx="80" cy="42" r="14" fill="#fbcfe8"/>
+            <line x1="56" y1="70" x2="104" y2="70" stroke="#9d174d" stroke-width="2"/>
+            <line x1="60" y1="95" x2="100" y2="95" stroke="#9d174d" stroke-width="2"/>
+          </svg>`;
+        case "headlamp":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <ellipse cx="80" cy="80" rx="65" ry="18" fill="none" stroke="#64748b" stroke-width="8"/>
+            <rect x="62" y="62" width="36" height="28" rx="6" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+            <circle cx="80" cy="76" r="8" fill="#ffffff" stroke="#a16207" stroke-width="2"/>
+            <polygon points="80,76 130,50 130,102" fill="#fef08a" opacity="0.3"/>
+          </svg>`;
+        case "gps":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="52" y="35" width="56" height="92" rx="10" fill="#0f172a" stroke="#334155" stroke-width="3"/>
+            <rect x="60" y="48" width="40" height="46" rx="4" fill="#0284c7"/>
+            <path d="M72 70 L80 62 L88 74 L80 72 Z" fill="#f8fafc"/>
+            <rect x="74" y="18" width="12" height="18" rx="3" fill="#475569"/>
+            <circle cx="80" cy="110" r="6" fill="#38bdf8"/>
+          </svg>`;
+        case "powerbank":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="46" y="38" width="68" height="88" rx="12" fill="#334155" stroke="#1e293b" stroke-width="3"/>
+            <rect x="56" y="50" width="48" height="20" rx="3" fill="#059669"/>
+            <text x="80" y="65" font-size="12" fill="#ffffff" font-weight="800" text-anchor="middle">98%</text>
+            <circle cx="62" cy="104" r="4" fill="#10b981"/>
+            <circle cx="74" cy="104" r="4" fill="#10b981"/>
+            <circle cx="86" cy="104" r="4" fill="#10b981"/>
+            <circle cx="98" cy="104" r="4" fill="#10b981"/>
+          </svg>`;
+        case "stove":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <ellipse cx="80" cy="120" rx="34" ry="12" fill="#0284c7" stroke="#0369a1" stroke-width="3"/>
+            <rect x="74" y="80" width="12" height="34" fill="#94a3b8"/>
+            <polygon points="60,80 100,80 92,60 68,60" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <path d="M80 58 Q74 44 80 34 Q86 44 80 58" fill="#f97316"/>
+          </svg>`;
+        case "flask":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="56" y="44" width="48" height="86" rx="8" fill="#0d9488" stroke="#115e59" stroke-width="3"/>
+            <rect x="68" y="24" width="24" height="20" rx="4" fill="#134e4a"/>
+            <path d="M72 16 Q80 10 88 16" stroke="#134e4a" stroke-width="3" fill="none"/>
+            <line x1="56" y1="62" x2="104" y2="62" stroke="#115e59" stroke-width="2"/>
+          </svg>`;
+        case "filter":
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="64" y="32" width="32" height="96" rx="8" fill="#0284c7" stroke="#0369a1" stroke-width="3"/>
+            <ellipse cx="80" cy="40" rx="10" ry="4" fill="#bae6fd"/>
+            <ellipse cx="80" cy="120" rx="10" ry="4" fill="#bae6fd"/>
+            <path d="M80 128 L80 144" stroke="#0284c7" stroke-width="4" stroke-dasharray="3,3"/>
+          </svg>`;
+        default:
+          return `<svg viewBox="0 0 160 160" width="120" height="120">
+            <rect x="40" y="40" width="80" height="80" rx="12" fill="#cbd5e1"/>
+          </svg>`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Comprehensive Expanded Product Dataset (18 Real Technical Items)
+    // -------------------------------------------------------------------------
+    const store = {
+      categories: [
+        { id: "outerwear", name: "Outerwear & Shells" },
+        { id: "footwear", name: "Footwear & Trail" },
+        { id: "equipment", name: "Packs & Tents" },
+        { id: "electronics", name: "Trail Electronics" },
+        { id: "camp_kitchen", name: "Camp Kitchen & Water" },
+      ],
+      products: [
+        // Outerwear
+        {
+          id: "p1", name: "Apex Storm 3L Hardshell Parka", cat: "outerwear", price: 28900,
+          desc: "Breathable 28,000mm waterproof hardshell engineered for alpine snow and relentless rain.",
+          rating: 4.9, iconType: "jacket", badge: "bestseller",
+          variants: [
+            { id: "v1_1", title: "Black / Medium", on_hand: 22, reserved: 2 },
+            { id: "v1_2", title: "Black / Large", on_hand: 14, reserved: 0 },
+            { id: "v1_3", title: "Alpine Blue / Medium", on_hand: 6, reserved: 1 }
+          ]
+        },
+        {
+          id: "p2", name: "Boreal 850-Fill Down Expedition Hoody", cat: "outerwear", price: 32000,
+          desc: "Sub-zero expedition insulation with water-repellent DownTek and Pertex Quantum Diamond fuse.",
+          rating: 4.8, iconType: "down_jacket", badge: "staff_pick",
+          variants: [
+            { id: "v2_1", title: "Solar Orange / Large", on_hand: 8, reserved: 1 },
+            { id: "v2_2", title: "Obsidian / Medium", on_hand: 15, reserved: 0 }
+          ]
+        },
+        {
+          id: "p3", name: "Zephyr Ultralight Wind Shirt", cat: "outerwear", price: 9500,
+          desc: "Emergency 48-gram ripstop barrier against biting ridge gusts. Packs into its own collar pocket.",
+          rating: 4.6, iconType: "jacket", badge: "new",
+          variants: [
+            { id: "v3_1", title: "Citron Yellow / Medium", on_hand: 32, reserved: 0 },
+            { id: "v3_2", title: "Citron Yellow / Large", on_hand: 19, reserved: 2 }
+          ]
+        },
+        {
+          id: "p4", name: "Torrid Polartec Grid Thermal Fleece", cat: "outerwear", price: 11000,
+          desc: "Regulates core warmth during strenuous ascents with breathable channeled bi-component fleece.",
+          rating: 4.7, iconType: "jacket", badge: null,
+          variants: [
+            { id: "v4_1", title: "Smoke Grey / Medium", on_hand: 18, reserved: 3 },
+            { id: "v4_2", title: "Deep Navy / Small", on_hand: 12, reserved: 0 }
+          ]
+        },
+
+        // Footwear
+        {
+          id: "p5", name: "Ridge Hiker Pro Trail Runners", cat: "footwear", price: 14500,
+          desc: "Vibram Megagrip outsoles with 5mm directional lugs, dual-density rockplate, and breathable mesh.",
+          rating: 4.9, iconType: "shoe", badge: "bestseller",
+          variants: [
+            { id: "v5_1", title: "US 9.5 / Moss Green", on_hand: 14, reserved: 1 },
+            { id: "v5_2", title: "US 10.5 / Moss Green", on_hand: 3, reserved: 0 },
+            { id: "v5_3", title: "US 11.0 / Charcoal", on_hand: 9, reserved: 0 }
+          ]
+        },
+        {
+          id: "p6", name: "Vanguard Mountaineering Crampon Boots", cat: "footwear", price: 34000,
+          desc: "Rigid fiberglass shank, semi-automatic crampon welts, and insulated GORE-TEX membrane.",
+          rating: 4.8, iconType: "boot", badge: "staff_pick",
+          variants: [
+            { id: "v6_1", title: "US 10.0 / Russet", on_hand: 7, reserved: 0 },
+            { id: "v6_2", title: "US 11.0 / Russet", on_hand: 4, reserved: 1 }
+          ]
+        },
+        {
+          id: "p7", name: "Cirque Approach & Scrambling Shoes", cat: "footwear", price: 13000,
+          desc: "Sticky Stealth rubber toe climbing zone for technical 4th-class talus scrambles and approaches.",
+          rating: 4.6, iconType: "shoe", badge: null,
+          variants: [
+            { id: "v7_1", title: "US 9.0 / Slate", on_hand: 11, reserved: 0 },
+            { id: "v7_2", title: "US 10.0 / Slate", on_hand: 16, reserved: 2 }
+          ]
+        },
+
+        // Equipment (Packs & Tents)
+        {
+          id: "p8", name: "Terra 65L Expedition Multi-Day Pack", cat: "equipment", price: 26500,
+          desc: "Heavy-haul internal wishbone frame, pivoting hipbelt, and expandable hydration sleeve.",
+          rating: 4.9, iconType: "pack", badge: "bestseller",
+          variants: [
+            { id: "v8_1", title: "Indigo / M-L Torso", on_hand: 12, reserved: 1 },
+            { id: "v8_2", title: "Black / S-M Torso", on_hand: 8, reserved: 0 }
+          ]
+        },
+        {
+          id: "p9", name: "Nimbus 2-Person Ultralight Tent", cat: "equipment", price: 38900,
+          desc: "Sub-1kg freestanding shelter with DAC Featherlite poles and silicone-impregnated silnylon fly.",
+          rating: 4.7, iconType: "tent", badge: "new",
+          variants: [
+            { id: "v9_1", title: "Golden Ochre / 2P", on_hand: 9, reserved: 2 }
+          ]
+        },
+        {
+          id: "p10", name: "Solstice 15°F Hydrophobic Down Sleeping Bag", cat: "equipment", price: 29900,
+          desc: "Continuous baffle design packed with 800-fill power down. Rated down to -9°C limit.",
+          rating: 4.8, iconType: "sleep_bag", badge: "staff_pick",
+          variants: [
+            { id: "v10_1", title: "Magenta / Regular 6ft", on_hand: 14, reserved: 0 },
+            { id: "v10_2", title: "Magenta / Long 6ft 6in", on_hand: 6, reserved: 1 }
+          ]
+        },
+        {
+          id: "p11", name: "Ascent Fastpack 24L Daypack", cat: "equipment", price: 8800,
+          desc: "Vest-style shoulder harness with dual soft-flask pockets and roll-top weather closure.",
+          rating: 4.5, iconType: "pack", badge: null,
+          variants: [
+            { id: "v11_1", title: "Graphite / Unisex", on_hand: 20, reserved: 1 }
+          ]
+        },
+
+        // Trail Electronics
+        {
+          id: "p12", name: "GeoNav Satellite SOS InReach Messenger", cat: "electronics", price: 34900,
+          desc: "Two-way global Iridium satellite messaging, live GPS tracking, and interactive 24/7 SOS dispatch.",
+          rating: 4.9, iconType: "gps", badge: "staff_pick",
+          variants: [
+            { id: "v12_1", title: "Safety Orange / Includes Clip", on_hand: 15, reserved: 1 }
+          ]
+        },
+        {
+          id: "p13", name: "LumenPro 900 Recharging Headlamp", cat: "electronics", price: 6500,
+          desc: "900-lumen reactive beam sensor, red-night vision mode, USB-C fast charge, IP68 submerged proof.",
+          rating: 4.7, iconType: "headlamp", badge: "bestseller",
+          variants: [
+            { id: "v13_1", title: "Yellow Hi-Vis / Dual Fuel", on_hand: 44, reserved: 2 }
+          ]
+        },
+        {
+          id: "p14", name: "SolarVault 24,000mAh Rugged Battery Bank", cat: "electronics", price: 8900,
+          desc: "Shockproof, drop-resistant power bank with 65W Power Delivery to charge cameras, phones, and GPS.",
+          rating: 4.6, iconType: "powerbank", badge: null,
+          variants: [
+            { id: "v14_1", title: "Tactical Charcoal / 24Ah", on_hand: 18, reserved: 0 }
+          ]
+        },
+
+        // Camp Kitchen & Water
+        {
+          id: "p15", name: "TitanFlow Micro Jet Stove & 900ml Pot", cat: "camp_kitchen", price: 7400,
+          desc: "Boils 500ml water in 100 seconds in 25 knot winds with built-in push-button piezo igniter.",
+          rating: 4.9, iconType: "stove", badge: "bestseller",
+          variants: [
+            { id: "v15_1", title: "Hard Anodized Aluminum / 0.9L", on_hand: 26, reserved: 3 }
+          ]
+        },
+        {
+          id: "p16", name: "HydroShield Vacuum Insulated 32oz Flask", cat: "camp_kitchen", price: 3800,
+          desc: "Double-wall 18/8 kitchen-grade stainless steel keeping drinks steaming for 18h or chilled for 36h.",
+          rating: 4.8, iconType: "flask", badge: null,
+          variants: [
+            { id: "v16_1", title: "Teal Lagoon / 32oz Wide Mouth", on_hand: 38, reserved: 1 },
+            { id: "v16_2", title: "Matte Black / 32oz Wide Mouth", on_hand: 22, reserved: 0 }
+          ]
+        },
+        {
+          id: "p17", name: "PureStream Gravity Water Filter System 3L", cat: "camp_kitchen", price: 5200,
+          desc: "0.1-micron hollow-fiber membrane removes 99.9999% bacteria and protozoa. Flows 1.5L per minute.",
+          rating: 4.7, iconType: "filter", badge: "new",
+          variants: [
+            { id: "v17_1", title: "Clear Reservoir / 3 Liters", on_hand: 17, reserved: 0 }
+          ]
+        },
+        {
+          id: "p18", name: "Ultralight Titanium Spork & Cup Combo", cat: "camp_kitchen", price: 2900,
+          desc: "Pure food-grade titanium set weighing only 64 grams total. Foldable handles fit 110g fuel canister.",
+          rating: 4.4, iconType: "stove", badge: null,
+          variants: [
+            { id: "v18_1", title: "Raw Titanium / 450ml", on_hand: 40, reserved: 0 }
+          ]
+        }
+      ],
+      orders: [
+        {
+          id: "ord_1001", order_number: "ORD-1001", customer_email: "customer@example.com",
+          status: "delivered", payment_status: "paid", total_cents: 29499,
+          items: [{ name: "Apex Storm 3L Hardshell Parka", title: "Black / Medium", qty: 1, price: 28900 }],
+          carrier: "FedEx", tracking: "FX-884920194", date: "2025-02-12"
+        },
+        {
+          id: "ord_1002", order_number: "ORD-1002", customer_email: "customer@example.com",
+          status: "confirmed", payment_status: "paid", total_cents: 15099,
+          items: [{ name: "Ridge Hiker Pro Trail Runners", title: "US 10.5 / Moss Green", qty: 1, price: 14500 }],
+          carrier: null, tracking: null, date: "2025-02-22"
+        }
+      ],
+      returns: [
+        { id: "ret_1", rma_number: "RMA-9041", order_number: "ORD-1001", status: "received", reason: "Wrong size (fits larger over base layers)" }
+      ],
+      cart: [
+        { variant_id: "v1_1", prod_id: "p1", name: "Apex Storm 3L Hardshell Parka", title: "Black / Medium", price: 28900, qty: 1 }
+      ],
+      aiLog: [
+        { role: "assistant", text: "Welcome to ShopMate Commerce! Ask me about our gear, shipping or returns. What gear can I help you choose?" }
+      ]
+    };
+
+    // State Variables
+    let activeTab = "store";
+    let selectedCat = "";
+    let searchQuery = "";
+    let inStockOnly = false;
+    let sortBy = "relevance";
+    let activePersona = "customer";
+    let activeModalProduct = null;
+    let selectedModalVariantId = null;
+
+    const money = (cents) => "$" + (cents / 100).toFixed(2);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 3000);
+    }
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ["store", "cart", "account", "admin"].forEach(t => {
+        document.getElementById(`view-${t}`).style.display = (t === tabId) ? "block" : "none";
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tabId);
+      });
+      render();
+    }
+
+    function changePersona(p) {
+      activePersona = p;
+      showToast(`Logged in as: ${p.toUpperCase()}`);
+      if (p === "admin" && activeTab !== "admin") switchTab("admin");
+      else if (p === "guest" && (activeTab === "account" || activeTab === "admin")) switchTab("store");
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // View 1: Storefront Catalog Render
+    // -------------------------------------------------------------------------
+    function renderCategoryButtons() {
+      const container = document.getElementById("category-button-list");
+      const totalCount = store.products.length;
+
+      let html = `
+        <button class="cat-btn ${selectedCat === '' ? 'active' : ''}" onclick="filterCategory('')">
+          <span>All Gear</span> <span class="badge" style="background:#f1f5f9">${totalCount}</span>
+        </button>
+      `;
+
+      store.categories.forEach(c => {
+        const count = store.products.filter(p => p.cat === c.id).length;
+        html += `
+          <button class="cat-btn ${selectedCat === c.id ? 'active' : ''}" onclick="filterCategory('${c.id}')">
+            <span>${c.name}</span> <span class="badge" style="background:#f1f5f9">${count}</span>
+          </button>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderStore() {
+      renderCategoryButtons();
+
+      let prods = store.products.filter(p => {
+        if (selectedCat && p.cat !== selectedCat) return false;
+        if (searchQuery && !p.name.toLowerCase().includes(searchQuery.toLowerCase()) && !p.desc.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+        if (inStockOnly && !p.variants.some(v => (v.on_hand - v.reserved) > 0)) return false;
+        return true;
+      });
+
+      if (sortBy === "price_asc") prods.sort((a,b) => a.price - b.price);
+      if (sortBy === "price_desc") prods.sort((a,b) => b.price - a.price);
+      if (sortBy === "rating") prods.sort((a,b) => b.rating - a.rating);
+
+      document.getElementById("product-count").textContent = `Showing ${prods.length} of ${store.products.length} products`;
+      const container = document.getElementById("product-container");
+
+      if (prods.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted)">No products match your search or filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = prods.map(p => {
+        const totalAvailable = p.variants.reduce((acc, v) => acc + Math.max(0, v.on_hand - v.reserved), 0);
+        const catObj = store.categories.find(c => c.id === p.cat);
+        const badgeHtml = p.badge ? `<span class="badge ${p.badge} product-tag-pill">${p.badge.replace('_', ' ')}</span>` : '';
+
+        return `
+          <div class="product-card">
+            <div class="product-img-box">
+              ${badgeHtml}
+              ${getProductSvg(p.iconType)}
+            </div>
+            <div class="product-info">
+              <div class="product-meta">
+                <span>${catObj ? catObj.name : p.cat}</span>
+                <span>★ ${p.rating.toFixed(1)}</span>
+              </div>
+              <div class="product-title">${p.name}</div>
+              <p class="product-desc">${p.desc}</p>
+              
+              <div class="product-price-bar">
+                <span class="price-text">${money(p.price)}</span>
+                <div style="display:flex; gap:6px">
+                  <button class="secondary" onclick="openDetailModal('${p.id}')">Specs</button>
+                  ${totalAvailable > 0 
+                    ? `<button class="primary" onclick="quickAddToCart('${p.id}')">Add</button>`
+                    : `<span class="badge out">Sold Out</span>`}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterCategory(cat) { selectedCat = cat; renderStore(); }
+    function filterSearch(q) { searchQuery = q; renderStore(); }
+    function sortProducts(val) { sortBy = val; renderStore(); }
+    function toggleInStock(val) { inStockOnly = val; renderStore(); }
+
+    function quickAddToCart(prodId) {
+      const prod = store.products.find(p => p.id === prodId);
+      const v = prod.variants[0];
+      const match = store.cart.find(c => c.variant_id === v.id);
+      if (match) match.qty += 1;
+      else store.cart.push({ variant_id: v.id, prod_id: prod.id, name: prod.name, title: v.title, price: prod.price, qty: 1 });
+      showToast(`Added ${prod.name} (${v.title}) to cart`);
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // Product Detail Modal
+    // -------------------------------------------------------------------------
+    function openDetailModal(prodId) {
+      activeModalProduct = store.products.find(p => p.id === prodId);
+      selectedModalVariantId = activeModalProduct.variants[0].id;
+
+      document.getElementById("modal-title").textContent = activeModalProduct.name;
+      const catObj = store.categories.find(c => c.id === activeModalProduct.cat);
+      document.getElementById("modal-cat").textContent = catObj ? catObj.name : activeModalProduct.cat;
+      document.getElementById("modal-desc").textContent = activeModalProduct.desc;
+      document.getElementById("modal-img-box").innerHTML = getProductSvg(activeModalProduct.iconType);
+      document.getElementById("modal-price").textContent = money(activeModalProduct.price);
+
+      renderModalVariants();
+
+      document.getElementById("modal-add-btn").onclick = () => {
+        const v = activeModalProduct.variants.find(x => x.id === selectedModalVariantId);
+        const match = store.cart.find(c => c.variant_id === v.id);
+        if (match) match.qty += 1;
+        else store.cart.push({ variant_id: v.id, prod_id: activeModalProduct.id, name: activeModalProduct.name, title: v.title, price: activeModalProduct.price, qty: 1 });
+        showToast(`Added ${activeModalProduct.name} to cart`);
+        closeDetailModal();
+        render();
+      };
+
+      document.getElementById("detail-modal").style.display = "flex";
+    }
+
+    function renderModalVariants() {
+      const container = document.getElementById("modal-variant-options");
+      container.innerHTML = activeModalProduct.variants.map(v => {
+        const avail = v.on_hand - v.reserved;
+        const isSelected = v.id === selectedModalVariantId;
+        return `
+          <label style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:6px; border:1px solid ${isSelected ? 'var(--primary)' : 'var(--line)'}; background:${isSelected ? '#e0e7ff' : '#fff'}; cursor:pointer">
+            <span style="display:flex; align-items:center; gap:8px">
+              <input type="radio" name="modal_variant" value="${v.id}" ${isSelected ? 'checked' : ''} onchange="selectModalVariant('${v.id}')" style="width:auto">
+              <b>${v.title}</b>
+            </span>
+            <span class="badge ${avail > 0 ? 'confirmed' : 'out'}">${avail > 0 ? `${avail} in stock` : 'Backordered'}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function selectModalVariant(vid) {
+      selectedModalVariantId = vid;
+      renderModalVariants();
+    }
+
+    function closeDetailModal(e) {
+      if (!e || e.target.id === "detail-modal") {
+        document.getElementById("detail-modal").style.display = "none";
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // View 2: Cart & Simulated Checkout Render
+    // -------------------------------------------------------------------------
+    function renderCart() {
+      const sub = store.cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      const ship = sub > 5000 ? 0 : 599; // Free shipping over $50
+
+      if (store.cart.length === 0) {
+        document.getElementById("view-cart").innerHTML = `
+          <div class="panel" style="text-align:center; padding:60px 20px">
+            <h2>Your cart is currently empty</h2>
+            <p class="muted" style="margin:8px 0 16px">Browse our technical catalog of 18 items to build your expedition kit.</p>
+            <button class="primary" onclick="switchTab('store')">Browse Catalog</button>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById("view-cart").innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 360px; gap:24px">
+          <div class="panel">
+            <h2>Shopping Cart (${store.cart.length} line items)</h2>
+            <div style="margin-top:14px">
+              ${store.cart.map(c => `
+                <div class="data-row">
+                  <div>
+                    <b style="font-size:14.5px">${c.name}</b>
+                    <div class="muted" style="font-size:12px; margin-top:2px">${c.title} · ${money(c.price)} each</div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:10px">
+                    <button onclick="updateQty('${c.variant_id}', -1)" style="padding:4px 10px">-</button>
+                    <b style="min-width:20px; text-align:center">${c.qty}</b>
+                    <button onclick="updateQty('${c.variant_id}', 1)" style="padding:4px 10px">+</button>
+                    <span class="price-text" style="min-width:70px; text-align:right">${money(c.price * c.qty)}</span>
+                    <button class="danger" onclick="removeFromCart('${c.variant_id}')" style="padding:4px 8px">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Expedition Checkout</h2>
+            <div style="margin:14px 0; display:flex; flex-direction:column; gap:8px">
+              <div class="data-row"><span>Items Subtotal</span><b class="price-text" style="font-size:14px">${money(sub)}</b></div>
+              <div class="data-row">
+                <span>Shipping</span>
+                <span>${ship === 0 ? '<b style="color:var(--success)">FREE (over $50)</b>' : money(ship)}</span>
+              </div>
+              <div class="data-row" style="font-size:16px; border-top:1px solid var(--line); padding-top:14px">
+                <b>Estimated Total</b><b class="price-text" style="color:var(--primary); font-size:19px">${money(sub + ship)}</b>
+              </div>
+            </div>
+
+            <form onsubmit="handleCheckout(event)">
+              <p class="muted" style="font-size:11.5px; margin-bottom:6px">Shipping Destination:</p>
+              <input value="Jane Shopper" required style="margin-bottom:6px">
+              <input value="100 Mountain Way" required style="margin-bottom:6px">
+              <div style="display:grid; grid-template-columns:1fr 70px 80px; gap:6px; margin-bottom:12px">
+                <input value="Boulder" required>
+                <input value="CO" required>
+                <input value="80302" required>
+              </div>
+              <p class="muted" style="font-size:11px; margin-bottom:8px">Payment method: <b>Auto-paid (Simulated Visa **** 4242)</b></p>
+              <button class="primary" style="width:100%; padding:12px; font-size:15px">Complete Order (${money(sub + ship)})</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateQty(vid, delta) {
+      const item = store.cart.find(c => c.variant_id === vid);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) store.cart = store.cart.filter(c => c.variant_id !== vid);
+      render();
+    }
+    function removeFromCart(vid) {
+      store.cart = store.cart.filter(c => c.variant_id !== vid);
+      render();
+    }
+
+    function handleCheckout(e) {
+      e.preventDefault();
+      const num = "ORD-" + Math.floor(1000 + Math.random() * 9000);
+      const sub = store.cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+      const ship = sub > 5000 ? 0 : 599;
+
+      const newOrder = {
+        id: "ord_" + Date.now(),
+        order_number: num,
+        customer_email: "customer@example.com",
+        status: "confirmed",
+        payment_status: "paid",
+        total_cents: sub + ship,
+        items: store.cart.map(c => ({ name: c.name, title: c.title, qty: c.qty, price: c.price })),
+        carrier: null, tracking: null, date: new Date().toISOString().split("T")[0]
+      };
+      store.orders.unshift(newOrder);
+      store.cart = [];
+      showToast(`Order #${num} successfully placed!`);
+      switchTab("account");
+    }
+
+    // -------------------------------------------------------------------------
+    // View 3: Customer Account Render
+    // -------------------------------------------------------------------------
+    function renderAccount() {
+      const myOrders = store.orders.filter(o => o.customer_email === "customer@example.com");
+
+      document.getElementById("view-account").innerHTML = `
+        <div style="margin-bottom:20px">
+          <h2>Customer Account Portal</h2>
+          <p class="muted" style="font-size:13px">Logged in as Jane Shopper (customer@example.com)</p>
+        </div>
+
+        <div class="panel">
+          <h2>Recent Orders & Tracking</h2>
+          <div style="margin-top:12px">
+            ${myOrders.map(o => `
+              <div class="data-row" style="flex-direction:column; align-items:stretch; gap:10px">
+                <div style="display:flex; justify-content:space-between; align-items:center">
+                  <div>
+                    <b style="font-size:15px">${o.order_number}</b> · <span class="muted" style="font-size:12px">${o.date}</span>
+                    <div style="margin-top:4px">
+                      <span class="badge ${o.status}">${o.status}</span>
+                      <span class="badge ${o.payment_status}">${o.payment_status}</span>
+                    </div>
+                  </div>
+                  <div style="text-align:right">
+                    <b class="price-text">${money(o.total_cents)}</b>
+                    <div style="margin-top:4px; display:flex; gap:6px">
+                      ${o.status === "confirmed" ? `<button class="danger" onclick="cancelOrder('${o.id}')">Cancel Order</button>` : ''}
+                      ${o.status === "delivered" ? `<button onclick="startReturn('${o.order_number}')">Initiate Return (RMA)</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <div style="background:#f8fafc; padding:10px 14px; border-radius:8px; font-size:12.5px">
+                  ${o.items.map(i => `<b>${i.name}</b> (${i.title}) × ${i.qty}`).join("<br>")}
+                  ${o.tracking ? `<div style="margin-top:6px; color:#059669">✓ In transit with <b>${o.carrier}</b> #${o.tracking}</div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Prepaid Return Authorizations (RMA)</h2>
+          ${store.returns.length > 0 ? store.returns.map(r => `
+            <div class="data-row">
+              <div>
+                <b>${r.rma_number}</b> (Linked to Order ${r.order_number})
+                <div class="muted" style="font-size:12px">Reason: ${r.reason}</div>
+              </div>
+              <span class="badge ${r.status}">${r.status}</span>
+            </div>
+          `).join('') : '<p class="muted">No return authorizations currently active.</p>'}
+        </div>
+      `;
+    }
+
+    function cancelOrder(id) {
+      const o = store.orders.find(x => x.id === id);
+      if (confirm(`Cancel order ${o.order_number}?`)) {
+        o.status = "cancelled";
+        showToast("Order cancelled.");
+        render();
+      }
+    }
+    function startReturn(num) {
+      const rma = "RMA-" + Math.floor(1000 + Math.random() * 9000);
+      store.returns.unshift({ id: "ret_" + Date.now(), rma_number: rma, order_number: num, status: "approved", reason: "Customer return request (30-day window)" });
+      showToast(`Prepaid RMA return label created: ${rma}`);
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // View 4: Admin Operations Console
+    // -------------------------------------------------------------------------
+    function renderAdmin() {
+      const revenue = store.orders.reduce((acc, o) => acc + (o.payment_status === "paid" ? o.total_cents : 0), 0);
+      const toShip = store.orders.filter(o => o.status === "confirmed" || o.status === "processing").length;
+      const lowStock = store.products.flatMap(p => p.variants).filter(v => (v.on_hand - v.reserved) <= 5).length;
+
+      document.getElementById("view-admin").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+          <div>
+            <h2>Staff Operations Console</h2>
+            <p class="muted" style="font-size:13px">Role: Staff Operations & Fulfillment</p>
+          </div>
+          <button onclick="advanceCarrier()">Simulate Carrier Delivery Updates</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><span>Total Store Revenue</span><b>${money(revenue)}</b></div>
+          <div class="kpi-card"><span>Awaiting Shipment</span><b>${toShip} orders</b></div>
+          <div class="kpi-card"><span>Low Stock Variants (&lt;=5)</span><b style="color:var(--warning)">${lowStock} items</b></div>
+          <div class="kpi-card"><span>Active RMAs</span><b>${store.returns.length}</b></div>
+        </div>
+
+        <div class="panel">
+          <h2>Order Fulfillment & State Transitions</h2>
+          <div style="margin-top:12px">
+            ${store.orders.map(o => `
+              <div class="data-row">
+                <div>
+                  <b style="font-size:14px">${o.order_number}</b> · <span class="muted" style="font-size:12px">${o.customer_email}</span>
+                  <div style="margin-top:2px">
+                    <span class="badge ${o.status}">${o.status}</span>
+                    <span class="badge ${o.payment_status}">${o.payment_status}</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px">
+                  ${o.status === "confirmed" ? `<button onclick="transitionOrder('${o.id}', 'processing')">Start Picking</button>` : ''}
+                  ${o.status === "processing" ? `<button class="primary" onclick="shipOrder('${o.id}')">Ship (USPS Priority)</button>` : ''}
+                  ${o.status === "shipped" ? `<button onclick="transitionOrder('${o.id}', 'delivered')">Mark Delivered</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Live Warehouse Stock Management (18 Catalog SKUs)</h2>
+          <div style="max-height:360px; overflow-y:auto; padding-right:8px">
+            ${store.products.map(p => `
+              <div style="margin-top:10px; border-bottom:1px solid #f8fafc; padding-bottom:8px">
+                <b>${p.name}</b>
+                ${p.variants.map(v => {
+                  const avail = v.on_hand - v.reserved;
+                  return `
+                    <div class="data-row" style="font-size:12px; padding:6px 0">
+                      <span>${v.title}</span>
+                      <span>On Hand: <b>${v.on_hand}</b> (Avail: <b style="color:${avail <= 5 ? 'var(--danger)' : 'var(--fg)'}">${avail}</b>)</span>
+                      <span>
+                        <button onclick="adjustInventory('${p.id}', '${v.id}', 5)">+5</button>
+                        <button onclick="adjustInventory('${p.id}', '${v.id}', -5)">-5</button>
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function transitionOrder(id, next) {
+      const o = store.orders.find(x => x.id === id);
+      o.status = next;
+      showToast(`Order status updated to ${next}`);
+      render();
+    }
+    function shipOrder(id) {
+      const o = store.orders.find(x => x.id === id);
+      o.status = "shipped";
+      o.carrier = "USPS";
+      o.tracking = "USPS-" + Math.floor(10000000 + Math.random() * 90000000);
+      showToast(`Package dispatched with tracking #${o.tracking}`);
+      render();
+    }
+    function advanceCarrier() {
+      let count = 0;
+      store.orders.forEach(o => {
+        if (o.status === "shipped") {
+          o.status = "delivered";
+          count++;
+        }
+      });
+      showToast(`Carrier delivered ${count} order(s).`);
+      render();
+    }
+    function adjustInventory(pid, vid, delta) {
+      const p = store.products.find(x => x.id === pid);
+      const v = p.variants.find(x => x.id === vid);
+      v.on_hand = Math.max(0, v.on_hand + delta);
+      showToast(`Updated stock for ${v.title}`);
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // Guest Order Tracking
+    // -------------------------------------------------------------------------
+    function openTrackModal() { document.getElementById("track-modal").style.display = "flex"; }
+    function closeTrackModal(e) { if (!e || e.target.id === "track-modal") document.getElementById("track-modal").style.display = "none"; }
+    function executeTracking(e) {
+      e.preventDefault();
+      const num = document.getElementById("track-order-num").value.trim().toUpperCase();
+      const email = document.getElementById("track-order-email").value.trim().toLowerCase();
+      const match = store.orders.find(o => o.order_number === num && o.customer_email.toLowerCase() === email);
+
+      const out = document.getElementById("track-output");
+      if (!match) {
+        out.innerHTML = `<p style="color:var(--danger); font-size:13px">No order found matching "${num}".</p>`;
+      } else {
+        out.innerHTML = `
+          <div style="background:#f1f5f9; padding:14px; border-radius:8px; font-size:13px">
+            <b>${match.order_number}</b> · <span class="badge ${match.status}">${match.status}</span>
+            <div style="margin-top:6px">Order Total: <b>${money(match.total_cents)}</b></div>
+            ${match.tracking 
+              ? `<div style="margin-top:8px; color:#059669; font-weight:600">✓ In transit with ${match.carrier} (#${match.tracking})</div>`
+              : `<div class="muted" style="margin-top:6px">Order confirmed and scheduled for warehouse packing.</div>`}
+          </div>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Grounded Multi-Surface AI Assistant
+    // -------------------------------------------------------------------------
+    function toggleAI() {
+      const drawer = document.getElementById("ai-drawer");
+      const open = drawer.style.display === "none";
+      drawer.style.display = open ? "flex" : "none";
+      if (open) renderAI();
+    }
+
+    function renderAI() {
+      const surface = (activePersona === "admin") ? "admin" : (activePersona === "customer" ? "customer" : "storefront");
+      document.getElementById("ai-mode-tag").textContent = surface;
+
+      const chips = {
+        storefront: ["Show ultralight tents", "Do you sell GPS or headlamps?", "What is your return policy?"],
+        customer: ["Where is order ORD-1001?", "How do I return my order?", "Can I cancel my confirmed order?"],
+        admin: ["Which variants have low stock?", "Orders ready to ship", "Show total revenue"]
+      }[surface];
+
+      document.getElementById("ai-chip-bar").innerHTML = chips.map(c => `
+        <button class="chip" onclick="askAI('${c}')">${c}</button>
+      `).join('');
+
+      const stream = document.getElementById("ai-stream");
+      stream.innerHTML = store.aiLog.map(m => `
+        <div class="bubble ${m.role}">
+          ${m.text}
+          ${m.action ? `<div style="margin-top:8px"><button class="primary" style="font-size:11px; padding:4px 10px" onclick="executeAIAction('${m.action.type}', '${m.action.val}')">${m.action.label}</button></div>` : ''}
+        </div>
+      `).join('');
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function handleAISend(e) {
+      e.preventDefault();
+      const input = document.getElementById("ai-query");
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = "";
+      askAI(q);
+    }
+
+    const esc = t => String(t).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    let previousId = null, aiBusy = false;
+
+    async function askAI(q) {
+      if (aiBusy) return;
+      aiBusy = true;
+      store.aiLog.push({ role: "user", text: esc(q) });
+      renderAI();
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: q.slice(0, 2000), previous_response_id: previousId })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed");
+        previousId = data.id;
+        store.aiLog.push({ role: "assistant", text: esc(data.reply) });
+      } catch (err) {
+        const words = q.toLowerCase().match(/[a-z]{3,}/g) || [];
+        const hits = store.products.filter(p => words.some(w => p.name.toLowerCase().includes(w.replace(/s$/, "")))).slice(0, 3);
+        store.aiLog.push({ role: "assistant", text: "The AI agent is unavailable (" + esc(err.message) + ")." + (hits.length ? " From the catalog: " + hits.map(p => esc(p.name) + " " + money(p.price)).join("; ") : "") });
+      }
+      aiBusy = false;
+      renderAI();
+    }
+
+    function executeAIAction(type, val) {
+      if (type === "filter") {
+        filterCategory(val);
+        switchTab("store");
+      } else if (type === "tab") {
+        switchTab(val);
+      }
+    }
+
+    // Master Render Trigger
+    function render() {
+      const cartCount = store.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cart-count").textContent = cartCount;
+
+      if (activeTab === "store") renderStore();
+      if (activeTab === "cart") renderCart();
+      if (activeTab === "account") renderAccount();
+      if (activeTab === "admin") renderAdmin();
+    }
+
+    // Initial Boot
+    render();
+  </script>
+<style>
+.hero{background:linear-gradient(120deg,#1e1b4b,#4f46e5);color:#fff;border-radius:16px;padding:28px;margin-bottom:18px}
+.hero button{margin:10px 8px 0 0;padding:8px 14px;border:0;border-radius:99px;cursor:pointer}
+.product-card{transition:transform .2s,box-shadow .2s;cursor:pointer}
+.product-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.product-img-box{position:relative}
+.wish{position:absolute;right:8px;top:8px;border:0;border-radius:50%;width:40px;height:40px;background:#fff;color:#e11d48;font-size:20px;cursor:pointer}
+.low{color:#b45309;font-weight:600;font-size:12px}
+#more{display:block;margin:20px auto}
+</style>
+<script>
+(() => {
+  // name|category|price|icon (copied from an existing item)|description|options
+  const rows = `Glacier Rain Shell|outerwear|149|p1|Packable waterproof jacket for daily hikes.|S,M,L
+Summit Insulated Vest|outerwear|89|p2|Light warmth for cold mornings.|S,M,L
+Trailhead Softshell Pants|outerwear|99|p3|Stretch pants that shrug off light rain.|S,M,L
+Merino Base Layer Top|outerwear|69|p4|Soft wool layer that resists odor.|S,M,L
+Alpine Shell Gloves|outerwear|49|p4|Waterproof gloves with grippy palms.|M,L
+Creekside Water Sandals|footwear|59|p5|Quick-dry sandals for river crossings.|US 8,US 9,US 10
+Granite Waterproof Hikers|footwear|159|p6|Ankle support on rocky ground.|US 8,US 9,US 10
+Camp Down Booties|footwear|45|p7|Warm slippers for the tent.|S/M,L/XL
+Merino Hiking Socks 3-Pack|footwear|32|p7|Cushioned socks to reduce blisters.|M,L
+Carbon Trekking Poles|equipment|79|p8|Folding poles with cork grips.|Pair
+Basecamp 4-Person Tent|equipment|329|p9|Roomy family tent with two doors.|Green,Orange
+CloudRest Sleeping Pad|equipment|95|p10|Inflatable pad for side sleepers.|Regular,Long
+Drybag Roll-Top 20L|equipment|29|p11|Keeps clothes dry in heavy rain.|Blue,Yellow
+Beacon Camp Lantern|electronics|39|p13|Rechargeable light with dimmer.|Standard
+TrailCharge 10,000mAh|electronics|42|p14|Pocket battery for your phone.|Black
+Weather Watch Sensor|electronics|119|p12|Altitude and storm alerts.|Black
+Nesting Cookset for Two|camp_kitchen|64|p15|Pots and bowls that stack.|Standard
+Insulated Camp Mug|camp_kitchen|24|p16|Keeps coffee hot on cold mornings.|Sand,Slate`;
+  rows.split('\n').forEach((line, i) => {
+    const [name, cat, price, like, desc, opts] = line.split('|');
+    const id = 'p' + (19 + i);
+    store.products.push({ id, name, cat, price: price * 100, desc, badge: null, rating: 4.3 + (i % 6) / 10,
+      iconType: store.products.find(p => p.id === like).iconType,
+      variants: opts.split(',').map((title, n) => ({ id: id + '_' + n, title, on_hand: i % 7 === 3 ? 4 : 18, reserved: 0 })) });
+  });
+
+  let wish = new Set(), savedOnly = false, limit = 12, lastView = '';
+  try { wish = new Set(JSON.parse(localStorage.getItem('smWish')) || []); } catch (e) {}
+
+  const box = document.getElementById('product-container');
+  box.insertAdjacentHTML('afterend', '<button id="more" class="secondary">Show more products</button>');
+  document.getElementById('search-input').closest('.view-root > *').insertAdjacentHTML('afterbegin',
+    '<div class="hero"><h1>Gear up for your next trail</h1><p>Free shipping on orders over $50 · 30-day returns · Demo store</p><button id="smSaved">♡ Saved items</button><button id="smHelp">✨ Help me choose</button></div>');
+
+  const base = renderStore;
+  renderStore = function () {
+    base();
+    const view = [selectedCat, searchQuery, sortBy, inStockOnly, savedOnly].join('|');
+    if (view !== lastView) { limit = 12; lastView = view; }
+    let shown = 0, total = 0;
+    box.querySelectorAll('.product-card').forEach(card => {
+      const title = card.querySelector('.product-title').textContent;
+      const p = store.products.find(x => x.name.replace(/&amp;/g, '&') === title);
+      if (!p) return;
+      const match = !savedOnly || wish.has(p.id);
+      if (match) total++;
+      card.style.display = match && total <= limit ? '' : 'none';
+      if (match && total <= limit) shown++;
+      const heart = document.createElement('button');
+      heart.className = 'wish'; heart.textContent = wish.has(p.id) ? '♥' : '♡';
+      heart.setAttribute('aria-label', 'Save ' + p.name);
+      heart.onclick = e => { e.stopPropagation(); wish.has(p.id) ? wish.delete(p.id) : wish.add(p.id);
+        try { localStorage.setItem('smWish', JSON.stringify([...wish])); } catch (err) {} renderStore(); };
+      card.querySelector('.product-img-box').appendChild(heart);
+      const left = p.variants.reduce((n, v) => n + Math.max(0, v.on_hand - v.reserved), 0);
+      if (left > 0 && left <= 15) card.querySelector('.product-desc').insertAdjacentHTML('afterend', '<div class="low">Only ' + left + ' left</div>');
+      card.onclick = e => { if (!e.target.closest('button')) openDetailModal(p.id); };
+    });
+    document.getElementById('product-count').textContent = `Showing ${shown} of ${total} products`;
+    document.getElementById('more').style.display = shown < total ? '' : 'none';
+  };
+  document.getElementById('more').onclick = () => { limit += 12; renderStore(); };
+  document.getElementById('smSaved').onclick = e => { savedOnly = !savedOnly; e.target.textContent = savedOnly ? 'Show all items' : '♡ Saved items'; renderStore(); };
+  document.getElementById('smHelp').onclick = () => toggleAI();
+  renderStore();
+})();
+</script>
+</body>
+</html>
